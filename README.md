@@ -67,7 +67,7 @@
 ### 2️⃣ Установка зависимостей
 ```bash
 pip install fastapi uvicorn sqlalchemy requests
-
+```
 ### Запуск сервера
 python main.py
 
