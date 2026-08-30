@@ -1,0 +1,206 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Time Capsule</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .neumorphic {
+            background: #1e293b;
+            border-radius: 50%;
+            box-shadow: 8px 8px 16px #0f172a, -8px -8px 16px #2d3b4f;
+        }
+        .progress-ring {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        .btn-primary {
+            background: #6366f1;
+            transition: all 0.2s;
+        }
+        .btn-primary:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99,102,241,0.3);
+        }
+        .btn-danger {
+            background: #ef4444;
+            transition: all 0.2s;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(239,68,68,0.3);
+        }
+        .modal {
+            backdrop-filter: blur(5px);
+            background: rgba(0,0,0,0.6);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+                <i class="fas fa-hourglass-half mr-3"></i>Focus Time Capsule
+            </h1>
+            <p class="mt-2 text-gray-400">Интеллектуальная капсула времени для продуктивности</p>
+        </header>
+
+        <!-- Main grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Timer Section -->
+            <section class="glass-card p-6 lg:col-span-1">
+                <h2 class="text-2xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-clock mr-2 text-indigo-400"></i> Pomodoro Timer
+                </h2>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Текущая задача</label>
+                    <input type="text" id="taskInput" placeholder="Над чем работаешь?"
+                           class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-white placeholder-slate-400">
+                </div>
+                
+                <!-- Circular Timer -->
+                <div class="flex flex-col items-center my-8">
+                    <div class="relative w-64 h-64">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 256 256">
+                            <circle cx="128" cy="128" r="120" stroke="#1e293b" stroke-width="12" fill="none"/>
+                            <circle id="progressCircle" cx="128" cy="128" r="120" stroke="#6366f1" stroke-width="12" fill="none"
+                                    stroke-linecap="round" stroke-dasharray="753.98" stroke-dashoffset="0"
+                                    class="progress-ring"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="timerDisplay" class="text-5xl font-bold">25:00</span>
+                            <span id="timerStatus" class="text-sm text-gray-400 mt-2">Готов к работе</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timer Controls -->
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button id="startBtn" class="btn-primary px-6 py-3 rounded-xl font-semibold">
+                        <i class="fas fa-play mr-2"></i>Старт
+                    </button>
+                    <button id="pauseBtn" class="bg-amber-500 hover:bg-amber-600 px-6 py-3 rounded-xl font-semibold transition-all" disabled>
+                        <i class="fas fa-pause mr-2"></i>Пауза
+                    </button>
+                    <button id="resetBtn" class="bg-slate-600 hover:bg-slate-500 px-6 py-3 rounded-xl font-semibold transition-all">
+                        <i class="fas fa-redo mr-2"></i>Сброс
+                    </button>
+                    <button id="giveUpBtn" class="btn-danger px-6 py-3 rounded-xl font-semibold" disabled>
+                        <i class="fas fa-flag mr-2"></i>Сдаться
+                    </button>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section class="glass-card p-6 lg:col-span-2">
+                <h2 class="text-2xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-chart-bar mr-2 text-indigo-400"></i> Analytics & Time Capsule
+                </h2>
+                
+                <!-- Stats overview -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-slate-800 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-indigo-400" id="totalSessions">0</div>
+                        <div class="text-xs text-gray-400">Всего сессий</div>
+                    </div>
+                    <div class="bg-slate-800 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-green-400" id="successCount">0</div>
+                        <div class="text-xs text-gray-400">Успешных</div>
+                    </div>
+                    <div class="bg-slate-800 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-red-400" id="failedCount">0</div>
+                        <div class="text-xs text-gray-400">Провалов</div>
+                    </div>
+                    <div class="bg-slate-800 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-amber-400" id="successRate">0%</div>
+                        <div class="text-xs text-gray-400">Успешность</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-slate-800 rounded-xl p-4">
+                        <h3 class="font-semibold mb-3">Соотношение успехов и провалов</h3>
+                        <canvas id="pieChart" height="200"></canvas>
+                    </div>
+                    <div class="bg-slate-800 rounded-xl p-4">
+                        <h3 class="font-semibold mb-3">Продуктивность по дням недели</h3>
+                        <canvas id="barChart" height="200"></canvas>
+                    </div>
+                </div>
+
+                <!-- Sessions Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-left border-b border-slate-700">
+                                <th class="py-2">Задача</th>
+                                <th class="py-2">Время старта</th>
+                                <th class="py-2">Длительность</th>
+                                <th class="py-2">Статус</th>
+                                <th class="py-2">Причина провала</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sessionsTableBody">
+                            <!-- rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- AI Section -->
+            <section class="glass-card p-6 lg:col-span-3">
+                <h2 class="text-2xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-robot mr-2 text-indigo-400"></i> AI Roast & Motivate
+                </h2>
+                <div class="flex flex-col md:flex-row gap-4 mb-4">
+                    <input type="password" id="apiKeyInput" placeholder="API ключ (OpenRouter или совместимый)"
+                           class="flex-1 px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-white placeholder-slate-400">
+                    <button id="generateReportBtn" class="btn-primary px-6 py-3 rounded-xl font-semibold whitespace-nowrap">
+                        <i class="fas fa-magic mr-2"></i>Сгенерировать отчет
+                    </button>
+                </div>
+                <div id="aiReportOutput" class="bg-slate-800 rounded-xl p-4 min-h-[100px] whitespace-pre-wrap text-gray-300">
+                    Здесь появится твой персональный разбор полетов...
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Give Up Modal -->
+    <div id="giveUpModal" class="modal fixed inset-0 hidden items-center justify-center z-50">
+        <div class="bg-slate-800 rounded-2xl p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-bold mb-4">Почему ты сдался?</h3>
+            <textarea id="failReasonInput" rows="3" placeholder="Будь честен..."
+                      class="w-full px-4 py-3 rounded-xl bg-slate-700 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500 text-white placeholder-slate-400 mb-4"></textarea>
+            <div class="flex justify-end gap-3">
+                <button id="cancelGiveUp" class="bg-slate-600 hover:bg-slate-500 px-4 py-2 rounded-lg">Отмена</button>
+                <button id="confirmGiveUp" class="btn-danger px-4 py-2 rounded-lg">Подтвердить провал</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
